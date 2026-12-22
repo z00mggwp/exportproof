@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""blender --factory-startup --window-geometry 0 0 1500 940 --python tests/picture.py -- FOLDER: takes pictures of the panel."""
+"""blender --factory-startup --window-geometry 0 0 1500 940 --python tests/picture.py -- FOLDER: takes pictures of the panel. Needs ImageMagick."""
 import os
+import subprocess
 import sys
 import traceback
 
@@ -54,9 +55,11 @@ def tab():
 
 def shot(name):
     def take():
-        window, area, region = view()
-        with bpy.context.temp_override(window=window, area=area, region=region):
-            bpy.ops.screen.screenshot(filepath=os.path.join(out, name + ".png"))
+        # Blender cannot read its own screen without a graphics card
+        path = os.path.join(out, name + ".png")
+        subprocess.run(["import", "-window", "root", path], check=True)
+        colors = int(subprocess.check_output(["identify", "-format", "%k", path]))
+        assert colors > 100, f"the picture is empty, it has {colors} colors"
     return take
 
 
