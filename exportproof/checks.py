@@ -60,6 +60,15 @@ class Problem:
         return TITLES[self.kind]
 
     @property
+    def amount(self):
+        if self.detail:
+            return self.detail
+        unit = "face" if self.faces else "vertex" if self.verts else ""
+        if not unit:
+            return ""
+        return f"{self.count} {unit}" if self.count == 1 else f"{self.count} {'faces' if self.faces else 'vertices'}"
+
+    @property
     def effect(self):
         return EFFECTS[self.kind]
 

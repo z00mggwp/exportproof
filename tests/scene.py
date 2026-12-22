@@ -56,14 +56,14 @@ def box(name, size, location, color):
 def lighthouse(spoil=True):
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj)
-    red, white = material("Red", (0.75, 0.07, 0.04)), material("White", (0.9, 0.86, 0.76))
+    teal, white = material("Teal", (0.02, 0.3, 0.32)), material("White", (0.9, 0.86, 0.76))
     navy, glow = material("Navy", (0.02, 0.05, 0.16)), material("Lamp", (1.0, 0.62, 0.1))
     rock = material("Rock", (0.18, 0.2, 0.22), 0.95)
     solid("Rock", [(2.6, -0.9), (2.9, -0.4), (2.3, 0.0), (1.7, 0.12)], 11, [rock])
-    tower = solid("Tower", [(1.1 - 0.075 * i, 0.12 + 0.62 * i) for i in range(8)], 32, [red, white])
+    tower = solid("Tower", [(1.1 - 0.075 * i, 0.12 + 0.62 * i) for i in range(8)], 32, [teal, white])
     solid("Gallery", [(0.62, 4.46), (0.95, 4.58), (0.95, 4.7), (0.62, 4.7)], 32, [navy])
     solid("Lamp", [(0.4, 4.7), (0.4, 5.35)], 16, [glow])
-    roof = solid("Roof", [(0.62, 5.35), (0.34, 5.72), (0.05, 5.95), (0.05, 6.2)], 32, [red])
+    roof = solid("Roof", [(0.62, 5.35), (0.34, 5.72), (0.05, 5.95), (0.05, 6.2)], 32, [teal])
     door = box("Door", (0.5, 0.12, 0.9), (0, -1.05, 0.58), navy)
     if spoil:
         mesh = tower.data

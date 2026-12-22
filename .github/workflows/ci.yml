@@ -19,12 +19,20 @@ jobs:
         blender: ['4.2.23', '5.3.1']
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: blender
+          key: blender-${{ matrix.blender }}
       - name: Get Blender
+        if: steps.cache.outputs.cache-hit != 'true'
         run: |
           V=${{ matrix.blender }}; S=https://download.blender.org/release/Blender${V%.*}
-          curl -sSfO $S/blender-$V-linux-x64.tar.xz
-          curl -sSf $S/blender-$V.sha256 | grep "blender-$V-linux-x64.tar.xz" | sha256sum -c
+          curl -sSfO --retry 5 --retry-all-errors --retry-delay 15 $S/blender-$V-linux-x64.tar.xz
+          curl -sSf --retry 5 --retry-all-errors --retry-delay 15 $S/blender-$V.sha256 | grep "blender-$V-linux-x64.tar.xz" | sha256sum -c
           mkdir blender && tar -xf blender-$V-linux-x64.tar.xz -C blender --strip-components 1
+      - name: Get a screen
+        run: |
           sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends xvfb imagemagick libgl1-mesa-dri libegl1 libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1
       - run: blender/blender --background --factory-startup --python-exit-code 1 --python tests/run.py
       - name: Pack

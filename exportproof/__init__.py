@@ -206,18 +206,19 @@ class EXPORTPROOF_PT_panel(bpy.types.Panel):
                     continue
                 column = box.column(align=True)
                 row = column.row(align=True)
-                title = f"{problem.title} ({problem.count})" if problem.count else problem.title
-                row.operator("exportproof.go", text=title, emboss=False,
-                             icon="CANCEL" if problem.broken else "QUESTION").index = index
+                title = row.row()
+                title.alignment = "LEFT"
+                title.operator("exportproof.go", text=problem.title, emboss=False,
+                               icon="CANCEL" if problem.broken else "QUESTION").index = index
                 if problem.fixable:
                     button = row.row()
-                    button.ui_units_x = 2.4
+                    button.alignment = "RIGHT"
                     fix = button.operator("exportproof.fix", text="Fix")
                     fix.object, fix.kind = problem.object, problem.kind
                 notes = column.column(align=True)
                 notes.scale_y = 0.75
                 notes.active = False
-                for note in (problem.detail, problem.effect, problem.why_not and f"By hand: {problem.why_not.lower()}"):
+                for note in (problem.amount, problem.effect, problem.why_not and f"By hand: {problem.why_not.lower()}"):
                     if note:
                         for line in wrap(note, context.region.width):
                             notes.label(text=line)

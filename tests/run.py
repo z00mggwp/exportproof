@@ -52,6 +52,7 @@ class Test(unittest.TestCase):
         problem, = checks.check(obj)
         self.assertEqual((problem.kind, problem.faces, problem.broken), ("flipped", (2, 4), True))
         self.assertEqual(len(problem.triangles), 12)
+        self.assertEqual(problem.amount, "2 faces")
         self.assertTrue(checks.fix(obj, "flipped"))
         self.assertEqual(kinds(obj), set())
         for one, two in zip(before[1], world(obj)[1]):
