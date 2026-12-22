@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  blender:
+    name: Blender ${{ matrix.blender }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        blender: ['4.2.23', '5.3.1']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Blender
+        run: |
+          V=${{ matrix.blender }}; S=https://download.blender.org/release/Blender${V%.*}
+          curl -sSfO $S/blender-$V-linux-x64.tar.xz
+          curl -sSf $S/blender-$V.sha256 | grep "blender-$V-linux-x64.tar.xz" | sha256sum -c
+          mkdir blender && tar -xf blender-$V-linux-x64.tar.xz -C blender --strip-components 1
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends xvfb libgl1-mesa-dri libegl1 libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1
+      - run: blender/blender --background --factory-startup --python-exit-code 1 --python tests/run.py
+      - name: Pack
+        run: |
+          mkdir -p out
+          blender/blender --command extension validate exportproof
+          blender/blender --command extension build --source-dir exportproof --output-filepath out/exportproof.zip
+      - name: Install like a person does
+        run: |
+          blender/blender --command extension install-file --repo user_default --enable out/exportproof.zip
+          blender/blender --background --python-exit-code 1 --python-expr "import bpy; bpy.ops.exportproof.check(); print('works')"
+      - name: Pictures
+        run: LIBGL_ALWAYS_SOFTWARE=1 timeout 120 xvfb-run -a -s "-screen 0 1500x940x24" blender/blender --factory-startup --window-geometry 0 0 1500 940 --python tests/picture.py -- pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.blender }}
+          path: pictures
+      - uses: actions/upload-artifact@v4
+        if: matrix.blender == '4.2.23'
+        with:
+          name: package
+          path: out/exportproof.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: blender
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out && sha256sum * > SHA256SUMS
+          awk '/^## /{n++} n==1 && !/^## /' ../CHANGELOG.md > ../notes.md
+          gh release create "$GITHUB_REF_NAME" * --title "$GITHUB_REF_NAME" --notes-file ../notes.md

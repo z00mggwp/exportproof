@@ -1,0 +1,11 @@
+schema_version = "1.0.0"
+id = "exportproof"
+version = "0.1.0"
+name = "Export Proof"
+tagline = "Finds what breaks models in game engines, before you export"
+maintainer = "Z00mggwp"
+type = "add-on"
+website = "https://github.com/z00mggwp/exportproof"
+tags = ["Import-Export", "Mesh", "Game Engine"]
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
