@@ -21,6 +21,7 @@ def objects(context):
 
 def run(context):
     global checked, _batches
+    context.view_layer.update()
     problems.clear()
     meshes = objects(context)
     for obj in meshes:

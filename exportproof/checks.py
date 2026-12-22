@@ -320,6 +320,7 @@ def fix(obj, kind):
             mesh.flip_normals()
         obj.scale = (1, 1, 1)
         mesh.update()
+        bpy.context.view_layer.update()  # the matrix of the object is old until then
     elif kind == "too_many_bones":
         armature = next(m.object for m in obj.modifiers if m.type == "ARMATURE" and m.object)
         bones = {bone.name for bone in armature.data.bones if bone.use_deform}
