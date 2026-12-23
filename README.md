@@ -1,3 +1,5 @@
+> **Note:** This project is no longer actively developed. The code and releases stay available.
+
 # Export Proof
 
 The model looks right in Blender. In Unity, Godot or Unreal it has holes, the wrong size, or no texture. Export Proof finds that before you export, and repairs most of it with one click.
